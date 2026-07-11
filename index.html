@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Etalase Toko</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap');
+
+  :root{
+    --maroon-deep:#2b0f14;
+    --maroon-card:#3d1620;
+    --cream:#f2e9dc;
+    --gold:#c9a44c;
+    --polaroid:#faf6f0;
+    --polaroid-shadow: rgba(0,0,0,0.45);
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Poppins',sans-serif;
+    background: radial-gradient(circle at 20% 0%, #40161f 0%, var(--maroon-deep) 55%);
+    color:var(--cream);
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+
+  header{
+    text-align:center;
+    padding:40px 20px 20px;
+    position:relative;
+  }
+
+  header h1{
+    font-family:'Caveat',cursive;
+    font-size:3rem;
+    color:var(--gold);
+    margin:0;
+    letter-spacing:1px;
+  }
+  header h1[contenteditable="true"]:focus{outline:1px dashed var(--gold);}
+
+  header p{
+    color:#d8c6ae;
+    font-size:0.9rem;
+    margin-top:6px;
+  }
+
+  .admin-toggle{
+    position:absolute;
+    top:16px;
+    right:20px;
+    background:transparent;
+    border:1px solid rgba(201,164,76,0.5);
+    color:var(--gold);
+    padding:6px 14px;
+    border-radius:20px;
+    font-size:0.75rem;
+    cursor:pointer;
+  }
+  .admin-toggle.active{
+    background:var(--gold);
+    color:var(--maroon-deep);
+    border-color:var(--gold);
+  }
+
+  .search-wrap{
+    max-width:420px;
+    margin:0 auto 10px;
+    padding:0 20px;
+  }
+  .search-wrap input{
+    width:100%;
+    padding:10px 16px;
+    border-radius:24px;
+    border:1px solid rgba(201,164,76,0.4);
+    background:rgba(255,255,255,0.06);
+    color:var(--cream);
+    font-family:'Poppins',sans-serif;
+    font-size:0.85rem;
+    outline:none;
+  }
+  .search-wrap input::placeholder{color:#b3a08c;}
+  .search-wrap input:focus{border-color:var(--gold);}
+
+  .toolbar{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:14px;
+    margin:16px 0 30px;
+    flex-wrap:wrap;
+  }
+
+  .btn-add{
+    background:var(--gold);
+    color:var(--maroon-deep);
+    border:none;
+    padding:12px 26px;
+    border-radius:30px;
+    font-weight:600;
+    font-size:0.95rem;
+    cursor:pointer;
+    box-shadow:0 4px 14px rgba(0,0,0,0.35);
+    transition:transform 0.15s ease;
+  }
+  .btn-add:active{transform:scale(0.96);}
+  .btn-add:disabled{opacity:0.5;cursor:not-allowed;}
+
+  .status{
+    font-size:0.78rem;
+    color:#c9a44c;
+    min-height:18px;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(200px,1fr));
+    gap:28px;
+    padding:0 24px;
+    max-width:1200px;
+    margin:0 auto;
+  }
+
+  .card{
+    background:var(--polaroid);
+    padding:14px 14px 20px;
+    border-radius:4px;
+    box-shadow:0 10px 20px var(--polaroid-shadow);
+    transform:rotate(var(--r,-2deg));
+    position:relative;
+    transition:transform 0.2s ease;
+    cursor:pointer;
+  }
+  .card:nth-child(3n){--r:2deg;}
+  .card:nth-child(3n+1){--r:-1.5deg;}
+  .card:nth-child(3n+2){--r:1deg;}
+  .card:hover{transform:rotate(0deg) translateY(-6px);}
+
+  .tape{
+    position:absolute;
+    top:-10px;
+    left:50%;
+    transform:translateX(-50%) rotate(-3deg);
+    width:70px;
+    height:22px;
+    background:rgba(201,164,76,0.55);
+    border:1px solid rgba(255,255,255,0.4);
+  }
+
+  .photo-wrap{
+    width:100%;
+    aspect-ratio:1/1;
+    background:#e9e2d6;
+    border-radius:2px;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+  }
+  .photo-wrap img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+  }
+  .photo-wrap .placeholder{
+    color:#a89c86;
+    font-size:0.8rem;
+    text-align:center;
+    padding:10px;
+  }
+  .upload-label{
+    position:absolute;
+    bottom:6px;
+    right:6px;
+    background:rgba(43,15,20,0.75);
+    color:var(--gold);
+    font-size:0.7rem;
+    padding:4px 8px;
+    border-radius:12px;
+    cursor:pointer;
+  }
+  .upload-label input{display:none;}
+
+  .cap{
+    font-family:'Caveat',cursive;
+    font-size:1.4rem;
+    color:#2b1a12;
+    text-align:center;
+    margin-top:10px;
+    outline:none;
+    word-break:break-word;
+  }
+  .price{
+    text-align:center;
+    color:var(--maroon-card);
+    font-weight:600;
+    font-size:0.95rem;
+    margin-top:2px;
+    outline:none;
+  }
+
+  .card-actions{
+    display:flex;
+    justify-content:space-between;
+    margin-top:10px;
+    gap:6px;
+  }
+  .card-actions button{
+    flex:1;
+    border:none;
+    border-radius:16px;
+    padding:5px 0;
+    font-size:0.72rem;
+    cursor:pointer;
+    font-weight:600;
+  }
+  .btn-link{background:var(--maroon-card);color:var(--gold);}
+  .btn-del{background:#d9534f;color:white;}
+
+  .empty-state{
+    text-align:center;
+    color:#a58b74;
+    margin-top:60px;
+    font-size:0.95rem;
+  }
+
+  .loading{
+    text-align:center;
+    color:#a58b74;
+    margin-top:60px;
+    font-size:0.95rem;
+  }
+
+  footer{
+    text-align:center;
+    color:#8a7a68;
+    font-size:0.75rem;
+    margin-top:50px;
+    padding:0 20px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <button class="admin-toggle" id="adminBtn" onclick="handleAdminToggle()">🔒 Mode Admin</button>
+  <h1 id="storeName">Etalase Toko</h1>
+  <p id="subtitle">Cari produk yang kamu mau di bawah ini 🔎</p>
+</header>
+
+<div class="search-wrap">
+  <input type="text" id="searchInput" placeholder="Cari produk..." oninput="render()">
+</div>
+
+<div class="toolbar" id="adminToolbar" style="display:none;">
+  <button class="btn-add" id="addBtn" onclick="addProduct()">+ Tambah Produk</button>
+  <span class="status" id="status">Memuat data...</span>
+</div>
+
+<div class="loading" id="loadingState">Memuat etalase...</div>
+<div class="grid" id="grid" style="display:none;"></div>
+<div class="empty-state" id="emptyState" style="display:none;">Belum ada produk yang cocok 🔎</div>
+
+<footer>Dibuat dengan ❤️</footer>
+
+<script>
+  const PRODUCTS_KEY = 'etalase_products_shared';
+  const STORE_NAME_KEY = 'etalase_store_name_shared';
+  const PASSWORD_KEY = 'etalase_admin_password_shared';
+
+  const grid = document.getElementById('grid');
+  const emptyState = document.getElementById('emptyState');
+  const loadingState = document.getElementById('loadingState');
+  const storeNameEl = document.getElementById('storeName');
+  const subtitleEl = document.getElementById('subtitle');
+  const adminBtn = document.getElementById('adminBtn');
+  const adminToolbar = document.getElementById('adminToolbar');
+  const statusEl = document.getElementById('status');
+  const searchInput = document.getElementById('searchInput');
+
+  let products = [];
+  let isAdmin = false;
+
+  function setStatus(msg, isError){
+    statusEl.textContent = msg || '';
+    statusEl.style.color = isError ? '#e07a7a' : '#c9a44c';
+  }
+
+  function applyAdminUI(){
+    adminToolbar.style.display = isAdmin ? 'flex' : 'none';
+    adminBtn.textContent = isAdmin ? '🔓 Keluar Admin' : '🔒 Mode Admin';
+    adminBtn.classList.toggle('active', isAdmin);
+    storeNameEl.contentEditable = isAdmin ? 'true' : 'false';
+    subtitleEl.textContent = isAdmin
+      ? 'Mode admin aktif — kamu bisa nambah, edit, dan hapus produk ✏️'
+      : 'Cari produk yang kamu mau di bawah ini 🔎';
+    render();
+  }
+
+  async function handleAdminToggle(){
+    if(isAdmin){
+      isAdmin = false;
+      applyAdminUI();
+      return;
+    }
+    let stored;
+    try{
+      stored = await window.storage.get(PASSWORD_KEY, true);
+    }catch(e){
+      stored = null;
+    }
+
+    if(!stored){
+      const newPass = prompt('Belum ada password admin. Buat password baru buat ngatur etalase ini:');
+      if(!newPass) return;
+      try{
+        await window.storage.set(PASSWORD_KEY, newPass, true);
+      }catch(e){
+        alert('Gagal nyimpen password, coba lagi ya.');
+        return;
+      }
+      isAdmin = true;
+      alert('Password berhasil dibuat. Jangan lupa diinget ya!');
+      applyAdminUI();
+      return;
+    }
+
+    const input = prompt('Masukkan password admin:');
+    if(input === null) return;
+    if(input === stored.value){
+      isAdmin = true;
+      applyAdminUI();
+    }else{
+      alert('Password salah.');
+    }
+  }
+
+  async function loadAll(){
+    try{
+      const nameRes = await window.storage.get(STORE_NAME_KEY, true);
+      if(nameRes) storeNameEl.textContent = nameRes.value;
+    }catch(e){ /* pakai nama default */ }
+
+    try{
+      const res = await window.storage.get(PRODUCTS_KEY, true);
+      products = res ? JSON.parse(res.value) : [];
+    }catch(e){
+      products = [];
+    }
+
+    loadingState.style.display = 'none';
+    grid.style.display = 'grid';
+    applyAdminUI();
+  }
+
+  async function saveProducts(){
+    setStatus('Menyimpan...');
+    try{
+      const result = await window.storage.set(PRODUCTS_KEY, JSON.stringify(products), true);
+      if(!result){
+        setStatus('Gagal nyimpen, coba lagi ya', true);
+        return;
+      }
+      setStatus('Tersimpan ✓');
+      setTimeout(()=>setStatus(''), 1500);
+    }catch(e){
+      setStatus('Gagal nyimpen, coba lagi ya', true);
+    }
+  }
+
+  async function saveStoreName(){
+    if(!isAdmin) return;
+    try{
+      await window.storage.set(STORE_NAME_KEY, storeNameEl.textContent, true);
+    }catch(e){
+      setStatus('Nama toko gagal kesimpen', true);
+    }
+  }
+
+  storeNameEl.addEventListener('blur', saveStoreName);
+
+  function addProduct(){
+    if(!isAdmin) return;
+    const newProduct = {
+      id: Date.now().toString(),
+      name: 'Nama Produk',
+      price: 'Rp 0',
+      link: '',
+      photo: ''
+    };
+    products.unshift(newProduct);
+    saveProducts();
+    render();
+  }
+
+  function deleteProduct(id){
+    if(!isAdmin) return;
+    if(!confirm('Hapus produk ini?')) return;
+    products = products.filter(p => p.id !== id);
+    saveProducts();
+    render();
+  }
+
+  function updateField(id, field, value){
+    if(!isAdmin) return;
+    const p = products.find(p => p.id === id);
+    if(p){ p[field] = value; saveProducts(); }
+  }
+
+  function handlePhoto(id, input){
+    if(!isAdmin) return;
+    const file = input.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      updateField(id, 'photo', e.target.result);
+      render();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function openLink(link){
+    if(!link){
+      if(isAdmin) alert('Link produk belum diisi. Klik tombol "Set Link" dulu ya.');
+      return;
+    }
+    window.open(link, '_blank');
+  }
+
+  function setLink(id){
+    if(!isAdmin) return;
+    const p = products.find(p => p.id === id);
+    const current = p.link || '';
+    const newLink = prompt('Masukkan link produk (mis. link Shopee):', current);
+    if(newLink !== null){
+      updateField(id, 'link', newLink.trim());
+    }
+  }
+
+  function render(){
+    const query = searchInput.value.trim().toLowerCase();
+    const filtered = products.filter(p => p.name.toLowerCase().includes(query));
+
+    grid.innerHTML = '';
+    emptyState.style.display = filtered.length === 0 ? 'block' : 'none';
+
+    filtered.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const editableAttrs = isAdmin ? 'contenteditable="true"' : '';
+      const adminActions = isAdmin ? `
+        <div class="card-actions">
+          <button class="btn-link" onclick="event.stopPropagation(); setLink('${p.id}')">🔗 Set Link</button>
+          <button class="btn-del" onclick="event.stopPropagation(); deleteProduct('${p.id}')">🗑 Hapus</button>
+        </div>
+      ` : '';
+      const uploadLabel = isAdmin ? `
+        <label class="upload-label" onclick="event.stopPropagation()">
+          📷 Ganti
+          <input type="file" accept="image/*" onchange="handlePhoto('${p.id}', this)">
+        </label>
+      ` : '';
+
+      card.innerHTML = `
+        <div class="tape"></div>
+        <div class="photo-wrap" onclick="openLink('${p.link.replace(/'/g,"\\'")}')">
+          ${p.photo ? `<img src="${p.photo}" alt="foto produk">` : `<div class="placeholder">Belum ada foto</div>`}
+          ${uploadLabel}
+        </div>
+        <div class="cap" ${editableAttrs} onblur="updateField('${p.id}','name',this.textContent)">${p.name}</div>
+        <div class="price" ${editableAttrs} onblur="updateField('${p.id}','price',this.textContent)">${p.price}</div>
+        ${adminActions}
+      `;
+
+      grid.appendChild(card);
+    });
+  }
+
+  loadAll();
+</script>
+
+</body>
+</html>
